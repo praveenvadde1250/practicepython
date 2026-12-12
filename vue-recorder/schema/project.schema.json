@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vue-test-studio/project-1.0.json",
+  "title": "VUE Test Studio project settings",
+  "type": "object",
+  "required": ["schemaVersion", "name", "testIdAttribute", "dateFormat", "defaultEnvironment", "environments"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "name": { "type": "string", "minLength": 1 },
+    "testIdAttribute": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "dateFormat": { "type": "string", "minLength": 1 },
+    "defaultEnvironment": { "type": "string" },
+    "loginTest": { "type": "string" },
+    "homePath": { "type": "string" },
+    "environments": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9]*$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["baseUrl"],
+        "additionalProperties": false,
+        "properties": {
+          "baseUrl": { "type": "string", "pattern": "^https?://" },
+          "username": { "type": "string" }
+        }
+      }
+    }
+  }
+}

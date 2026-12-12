@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Sample: Kendo MultiSelect</title>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/vendor/kendo-theme/default-main.css">
+  <script src="/vendor/jquery/jquery.min.js"></script>
+  <script src="/vendor/kendo-core.js"></script>
+  <style>body { font-family: sans-serif; margin: 2rem; } .row { margin: 1rem 0; } label { display: inline-block; width: 9rem; }</style>
+</head>
+<body>
+  <h1>Lines of business (sample)</h1>
+  <div class="row"><label for="Lines">Lines of business</label><select id="Lines" data-controlname="Lines" multiple style="width: 22rem"></select></div>
+  <div class="row"><button type="button" id="apply" class="k-button k-button-solid-primary">Apply lines</button></div>
+  <p id="out" role="status" data-controlname="LinesResult"></p>
+  <script>
+    $('#Lines').kendoMultiSelect({
+      placeholder: 'Choose lines...',
+      dataSource: { transport: { read: function (o) { setTimeout(function () { o.success(['Auto', 'Home', 'Life', 'Health', 'Commercial']); }, 600); } } },
+      value: ['Auto']
+    });
+    $('#apply').on('click', function () { $('#out').text('Lines: ' + $('#Lines').data('kendoMultiSelect').value().join(', ')); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VUE Test Studio</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/ui/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">VUE Test Studio</div>
+    <nav>
+      <a href="#/tests" data-nav="tests">Tests</a>
+      <a href="#/run" data-nav="run">Run results</a>
+      <a href="#/settings" data-nav="settings">Settings</a>
+      <a href="/docs/USER-GUIDE.md" target="_blank" rel="noopener">Help</a>
+    </nav>
+    <label class="env">Environment
+      <select id="envSelect" aria-label="Environment"></select>
+    </label>
+  </header>
+  <div id="busy" class="busy" role="status" hidden></div>
+  <div id="toast" class="toast" role="alert" hidden></div>
+  <main id="view" tabindex="-1"></main>
+  <script type="module" src="/ui/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sample: Kendo Grid</title>
+  <link rel="stylesheet" href="/vendor/kendo-theme/default-main.css">
+  <script src="/vendor/jquery/jquery.min.js"></script>
+  <!-- Grid is commercial-only. Loaded from a local, git-ignored evaluation copy: npm run fetch-kendo-eval -->
+  <script src="/vendor/kendo-eval/kendo.all.min.js"></script>
+  <style>body { font-family: sans-serif; margin: 2rem; }</style>
+</head>
+<body>
+  <h1>Licenses (sample)</h1>
+  <!-- Synthetic sample page and data. Not a VUE screen. -->
+  <div id="licensesGrid" data-controlname="LicensesGrid" aria-label="Licenses"></div>
+  <p id="detail" role="status" data-controlname="LicenseDetail"></p>
+  <script>
+    var rows = [
+      { licenseNo: 'L-1001', producer: 'Alice Test', state: 'Texas', status: 'Active' },
+      { licenseNo: 'L-1002', producer: 'Bob Sample', state: 'Ohio', status: 'Pending' },
+      { licenseNo: 'L-1003', producer: 'Cara Demo', state: 'Utah', status: 'Active' },
+      { licenseNo: 'L-1004', producer: 'Dan Fake', state: 'Texas', status: 'Expired' }
+    ];
+    $('#licensesGrid').kendoGrid({
+      dataSource: {
+        transport: { read: function (o) { setTimeout(function () { o.success(rows); }, 800); } },
+        pageSize: 10
+      },
+      pageable: true,
+      columns: [
+        { field: 'licenseNo', title: 'License No' },
+        { field: 'producer', title: 'Producer' },
+        { field: 'state', title: 'State' },
+        { field: 'status', title: 'Status' },
+        { title: 'Actions', template: '<button type="button" class="k-button k-button-solid-base view-btn">View</button>' }
+      ]
+    });
+    $('#licensesGrid').on('click', '.view-btn', function () {
+      var item = $('#licensesGrid').data('kendoGrid').dataItem($(this).closest('tr'));
+      setTimeout(function () { $('#detail').text('Viewing ' + item.licenseNo + ' (' + item.status + ')'); }, 300);
+    });
+  </script>
+</body>
+</html>

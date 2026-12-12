@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vue-test-studio/pages-1.0.json",
+  "title": "VUE Test Studio element repository (one page)",
+  "type": "object",
+  "required": ["schemaVersion", "page", "elements"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "page": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+    "urlPattern": { "type": "string" },
+    "elements": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[a-z][A-Za-z0-9]*$" },
+      "additionalProperties": { "$ref": "#/$defs/element" }
+    }
+  },
+  "$defs": {
+    "element": {
+      "type": "object",
+      "required": ["kind", "description", "locators", "strength", "warnings"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["element", "input", "button", "checkbox", "kendo.dropdownlist", "kendo.combobox", "kendo.multiselect",
+                           "kendo.datepicker", "kendo.grid", "kendo.window", "kendo.dialog"] },
+        "description": { "type": "string", "minLength": 1 },
+        "locators": { "type": "array", "items": { "$ref": "#/$defs/locator" } },
+        "strength": { "enum": ["strong", "ok", "weak"] },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "locator": {
+      "oneOf": [
+        { "type": "object", "required": ["strategy", "role", "name", "exact"], "additionalProperties": false,
+          "properties": { "strategy": { "const": "role" }, "role": { "type": "string" }, "name": { "type": "string", "minLength": 1 }, "exact": { "const": true } } },
+        { "type": "object", "required": ["strategy", "text", "exact"], "additionalProperties": false,
+          "properties": { "strategy": { "enum": ["label", "placeholder", "text"] }, "text": { "type": "string", "minLength": 1 }, "exact": { "const": true } } },
+        { "type": "object", "required": ["strategy", "value"], "additionalProperties": false,
+          "properties": { "strategy": { "const": "testId" }, "value": { "type": "string", "minLength": 1 },
+                          "kendoWrapper": { "type": "string", "pattern": "^k-[a-z-]+$" }, "part": { "const": "combobox" } } },
+        { "type": "object", "required": ["strategy", "css"], "additionalProperties": false,
+          "properties": { "strategy": { "const": "css" }, "css": { "type": "string", "minLength": 1, "not": { "pattern": "^/|nth-child|nth-of-type|:eq\\(" } } } }
+      ]
+    }
+  }
+}

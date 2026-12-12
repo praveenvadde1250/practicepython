@@ -5,6 +5,15 @@ Date: 12 Dec 2026. Playwright at time of writing: 1.66.0 (npm, 10 Dec 2026).
 
 Working name for the tool: **VUE Test Studio** (rename freely). "VUE" is the product under test, not Vue.js.
 
+> **As built (Stages 2 to 6, 12 Dec 2026).** The design held, with these simplifications to keep the dependency list short (2 runtime packages: `@playwright/test` and `ajv`):
+> - Server: Node's built-in `http` with Server-Sent Events, instead of Fastify and `ws`.
+> - UI: plain JavaScript modules served as-is, instead of React and Vite. No build step.
+> - CSV: a small RFC 4180 parser in `src/runtime/data.ts`, instead of `papaparse`.
+> - Licence check: `scripts/check-licenses.mjs`, instead of `license-checker`.
+> - Folder layout: `src/`, `ui/`, `schema/`, `samples/`, `tests/` in `vue-recorder/` (see the README).
+> - Login tests get an automatic check on the final page address, so the saved session is taken after sign-in completes.
+> See `../README.md` for results and known limitations.
+
 ---
 
 ## 1. Answers received and remaining questions

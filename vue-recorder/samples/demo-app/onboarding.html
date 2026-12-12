@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Demo Onboarding - New producer</title>
+  <script>if (document.cookie.indexOf('demo_session=ok') < 0) location.replace('login.html');</script>
+  <link rel="stylesheet" href="/vendor/kendo-theme/default-main.css">
+  <script src="/vendor/jquery/jquery.min.js"></script>
+  <script src="/vendor/kendo-core.js"></script>
+  <style>body { font-family: sans-serif; margin: 2rem; } .row { margin: .8rem 0; } label.l { display: inline-block; width: 10rem; } #submitted li { margin: .3rem 0; }</style>
+</head>
+<body>
+  <h1>New producer (synthetic demo)</h1>
+  <p>Signed in as <span data-controlname="CurrentUser">demo.tester</span> <a href="login.html" id="signOut">Sign out</a></p>
+  <form id="producerForm" onsubmit="return false;">
+    <div class="row"><label class="l" for="FirstName">First name</label><input id="FirstName" data-controlname="FirstName" class="k-input"></div>
+    <div class="row"><label class="l" for="LastName">Last name</label><input id="LastName" data-controlname="LastName" class="k-input"></div>
+    <div class="row"><label class="l" for="Email">Email</label><input id="Email" type="email" data-controlname="Email" class="k-input"></div>
+    <div class="row"><label class="l" for="ResidentState">Resident state</label><input id="ResidentState" data-controlname="ResidentState" style="width: 16rem"></div>
+    <div class="row"><label class="l" for="Carrier">Carrier</label><input id="Carrier" data-controlname="Carrier" style="width: 16rem"></div>
+    <div class="row"><label class="l" for="Lines">Lines of business</label><select id="Lines" data-controlname="Lines" multiple style="width: 22rem"></select></div>
+    <div class="row"><label class="l" for="EffectiveDate">Effective date</label><input id="EffectiveDate" data-controlname="EffectiveDate"></div>
+    <div class="row"><label><input type="checkbox" id="Agree" data-controlname="Agree"> I confirm the details are correct</label></div>
+    <div class="row">
+      <button type="button" id="help" class="k-button">Show help</button>
+      <button type="button" id="review" data-controlname="Review" class="k-button k-button-solid-primary">Review and submit</button>
+    </div>
+  </form>
+  <p id="status" role="status" data-controlname="Status"></p>
+  <h2>Submitted producers</h2>
+  <ul id="submitted" data-controlname="SubmittedList" aria-label="Submitted producers"></ul>
+
+  <div id="helpWindow" data-controlname="HelpWindow"><p>All fields are required.</p><button type="button" class="k-button" id="gotIt">Got it</button></div>
+  <div id="confirmDialog" data-controlname="ConfirmDialog"></div>
+
+  <script>
+    $('#ResidentState').kendoDropDownList({
+      optionLabel: 'Select state...',
+      dataSource: { transport: { read: function (o) { setTimeout(function () { o.success(['Arizona', 'California', 'Florida', 'New York', 'Ohio', 'Texas', 'Utah']); }, 700); } } }
+    });
+    $('#Carrier').kendoComboBox({
+      placeholder: 'Type a carrier...', filter: 'contains',
+      dataSource: { transport: { read: function (o) { setTimeout(function () { o.success(['Acme Insurance', 'Acme Life', 'Beta Mutual', 'Gamma Life']); }, 500); } } }
+    });
+    $('#Lines').kendoMultiSelect({
+      placeholder: 'Choose lines...',
+      dataSource: { transport: { read: function (o) { setTimeout(function () { o.success(['Auto', 'Home', 'Life', 'Health']); }, 500); } } }
+    });
+    $('#EffectiveDate').kendoDatePicker({ format: 'MM/dd/yyyy' });
+    $('#helpWindow').kendoWindow({ title: 'Help', visible: false, width: 340 });
+    $('#help').on('click', function () { $('#helpWindow').data('kendoWindow').center().open(); });
+    $('#gotIt').on('click', function () { $('#helpWindow').data('kendoWindow').close(); });
+    $('#signOut').on('click', function () { document.cookie = 'demo_session=; path=/; max-age=0'; });
+
+    function summary() {
+      var d = $('#EffectiveDate').data('kendoDatePicker').value();
+      return $('#FirstName').val() + ' ' + $('#LastName').val() + ' | ' + $('#ResidentState').data('kendoDropDownList').value() + ' | ' +
+        $('#Carrier').data('kendoComboBox').value() + ' | ' + $('#Lines').data('kendoMultiSelect').value().join(', ') + ' | ' +
+        (d ? kendo.toString(d, 'yyyy-MM-dd') : '');
+    }
+    $('#confirmDialog').kendoDialog({
+      title: 'Confirm submission', content: 'Submit this producer now?', visible: false,
+      actions: [ { text: 'Cancel' },
+                 { text: 'Submit', primary: true, action: function () {
+                   var s = summary();
+                   setTimeout(function () { $('#status').text('Producer submitted'); $('<li>').text(s).appendTo('#submitted'); }, 600);
+                 } } ]
+    });
+    $('#review').on('click', function () {
+      if (!$('#Agree').is(':checked')) { $('#status').text('Please confirm the details'); return; }
+      $('#confirmDialog').data('kendoDialog').open();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vue-test-studio/test-1.0.json",
+  "title": "VUE Test Studio test definition",
+  "type": "object",
+  "required": ["schemaVersion", "id", "name", "steps"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "role": { "enum": ["test", "login"] },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "variables": {
+      "type": "object",
+      "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+      "additionalProperties": { "$ref": "#/$defs/variable" }
+    },
+    "data": {
+      "type": "object",
+      "required": ["file"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string", "pattern": "^data/[A-Za-z0-9_.-]+\\.csv$" },
+        "rowName": { "type": "string" }
+      }
+    },
+    "steps": { "type": "array", "items": { "$ref": "#/$defs/stepOrGroup" } }
+  },
+  "$defs": {
+    "variable": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "value": { "type": "string" },
+        "fromEnv": { "type": "string", "pattern": "^[A-Z_][A-Z0-9_]*$" },
+        "fromData": { "type": "string", "minLength": 1 },
+        "secret": { "type": "boolean" }
+      },
+      "oneOf": [
+        { "required": ["value"] },
+        { "required": ["fromEnv"] },
+        { "required": ["fromData"] }
+      ]
+    },
+    "elementRef": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*\\.[a-z][A-Za-z0-9]*$" },
+    "rowKey": {
+      "type": "object",
+      "required": ["column", "equals"],
+      "additionalProperties": false,
+      "properties": { "column": { "type": "string", "minLength": 1 }, "equals": { "type": "string" } }
+    },
+    "stepOrGroup": {
+      "if": { "required": ["group"] },
+      "then": { "$ref": "#/$defs/group" },
+      "else": { "$ref": "#/$defs/step" }
+    },
+    "group": {
+      "type": "object",
+      "required": ["id", "group", "steps"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "group": { "type": "string", "minLength": 1 },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "action"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "action": {
+          "enum": ["goto", "click", "fill", "press", "check", "uncheck", "selectOption",
+                   "kendo.select", "kendo.multiSelect", "kendo.setDate", "kendo.gridAction", "kendo.dialog",
+                   "assert", "custom"]
+        },
+        "label": { "type": "string" },
+        "disabled": { "type": "boolean" },
+        "element": { "$ref": "#/$defs/elementRef" },
+        "url": { "type": "string", "minLength": 1 },
+        "value": { "type": "string" },
+        "values": { "type": "array", "items": { "type": "string" } },
+        "key": { "type": "string", "minLength": 1 },
+        "row": { "$ref": "#/$defs/rowKey" },
+        "column": { "type": ["string", "null"] },
+        "cellAction": { "enum": ["click", "clickButton"] },
+        "button": { "type": ["string", "null"] },
+        "assert": {
+          "type": "object",
+          "required": ["kind"],
+          "additionalProperties": false,
+          "properties": {
+            "kind": { "enum": ["visible", "hidden", "text", "containsText", "value", "enabled", "disabled",
+                               "checked", "unchecked", "url", "gridCell", "gridRowExists", "gridRowCount"] },
+            "expected": { "type": "string" },
+            "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 120000 }
+          }
+        },
+        "custom": {
+          "type": "object",
+          "required": ["module", "export"],
+          "additionalProperties": false,
+          "properties": {
+            "module": { "type": "string", "pattern": "^custom/[A-Za-z0-9_-]+\\.ts$" },
+            "export": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+            "args": { "type": "object" }
+          }
+        },
+        "recorded": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "at": { "type": "string" }, "url": { "type": "string" } }
+        }
+      },
+      "allOf": [
+        { "if": { "properties": { "action": { "enum": ["click", "fill", "check", "uncheck", "selectOption", "kendo.select", "kendo.multiSelect", "kendo.setDate", "kendo.gridAction", "kendo.dialog"] } } },
+          "then": { "required": ["element"] } },
+        { "if": { "properties": { "action": { "const": "goto" } } }, "then": { "required": ["url"] } },
+        { "if": { "properties": { "action": { "enum": ["fill", "selectOption", "kendo.select", "kendo.setDate"] } } }, "then": { "required": ["value"] } },
+        { "if": { "properties": { "action": { "const": "kendo.multiSelect" } } }, "then": { "required": ["values"] } },
+        { "if": { "properties": { "action": { "const": "press" } } }, "then": { "required": ["key"] } },
+        { "if": { "properties": { "action": { "const": "kendo.gridAction" } } }, "then": { "required": ["row", "cellAction"] } },
+        { "if": { "properties": { "action": { "const": "kendo.dialog" } } }, "then": { "required": ["button"] } },
+        { "if": { "properties": { "action": { "const": "assert" } } }, "then": { "required": ["assert"] } },
+        { "if": { "properties": { "action": { "const": "custom" } } }, "then": { "required": ["custom"] } }
+      ]
+    }
+  }
+}

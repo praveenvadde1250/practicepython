@@ -1,0 +1,32 @@
+{
+  "name": "vue-test-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local, low-code Playwright test studio for Kendo UI web applications (Record > Review > Edit > Run > Report)",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "setup": "npm install && npx playwright install chromium",
+    "start": "node src/cli.ts start",
+    "studio": "node src/cli.ts",
+    "samples": "node scripts/serve-samples.ts",
+    "fetch-kendo-eval": "node scripts/fetch-kendo-eval.mjs",
+    "test": "playwright test -c tests/playwright.config.ts",
+    "test:unit": "playwright test -c tests/playwright.config.ts --project=unit",
+    "test:adapters": "playwright test -c tests/playwright.config.ts --project=adapters",
+    "test:e2e": "playwright test -c tests/playwright.config.ts --project=e2e",
+    "licenses": "node scripts/check-licenses.mjs"
+  },
+  "dependencies": {
+    "@playwright/test": "1.66.0",
+    "ajv": "8.20.0"
+  },
+  "devDependencies": {
+    "@progress/kendo-theme-default": "14.11.1",
+    "jquery": "3.7.1",
+    "kendo-ui-core": "2026.4.1111"
+  }
+}

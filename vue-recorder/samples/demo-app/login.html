@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Demo Onboarding - Sign in</title>
+  <style>body { font-family: sans-serif; margin: 3rem; } .row { margin: 1rem 0; } label { display: inline-block; width: 7rem; } #error { color: #b00020; }</style>
+</head>
+<body>
+  <h1>Demo Onboarding (synthetic)</h1>
+  <form id="loginForm">
+    <div class="row"><label for="username">User name</label><input id="username" data-controlname="UserName" autocomplete="username"></div>
+    <div class="row"><label for="password">Password</label><input id="password" type="password" data-controlname="Password" autocomplete="current-password"></div>
+    <div class="row"><button type="submit" data-controlname="SignIn">Sign in</button></div>
+    <p id="error" role="alert"></p>
+  </form>
+  <script>
+    // Synthetic login for demos and tests only. Not a real security mechanism.
+    document.getElementById('loginForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var u = document.getElementById('username').value, p = document.getElementById('password').value;
+      setTimeout(function () {
+        if (u === 'demo.tester' && p === 'Demo#2026') {
+          document.cookie = 'demo_session=ok; path=/';
+          location.href = 'onboarding.html';
+        } else {
+          document.getElementById('error').textContent = 'Invalid user name or password';
+        }
+      }, 400);
+    });
+  </script>
+</body>
+</html>
