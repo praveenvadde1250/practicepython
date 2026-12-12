@@ -32,7 +32,7 @@ Still open (do not block Stage 1):
 
 ## 2. Assumptions (current)
 
-- A1. Kendo UI for **jQuery**, 2023 or later (confirmed). Expected rendering: ARIA `role="combobox"` on DropDownList/ComboBox wrappers, `role="grid"` on Grid. **Selectors unverified until a VUE DOM sample (Q8).**
+- A1. Kendo UI for **jQuery**, 2023 or later (confirmed). Stage 1 checked the rendering against Kendo 2026.4: the DropDownList wrapper has `role="combobox"`. The Grid root has **no** `role="grid"`; it uses `columnheader`/`row`/`gridcell` roles. See `stage1-proof/README.md`. **VUE's own markup is still unverified (Q8).**
 - A2. Login is a username/password form that a recorded login test can complete. No MFA in QA. Credentials are entered by the tester in Settings and stored only in the git-ignored `.env.local`.
 - A3. Test ID attribute `data-controlname`, present on most controls.
 - A4. Windows 10/11, no admin rights assumed, **no proxy**, outbound npm and Playwright browser downloads allowed.
@@ -88,6 +88,7 @@ How it works (all selectors below are **unverified until Q1's DOM sample**):
 - **Driving at playback:** locate the widget by its label/role (`getByRole('combobox', { name: 'State' })`), open it, find the popup **through `aria-controls`/`aria-owns`** (never by position), pick `getByRole('option', { name: 'Texas', exact: true })`, then assert the widget shows "Texas". Virtualised or filtered lists: type the text into the filter first.
 - **Test IDs on Kendo controls:** Kendo for jQuery hides the original `<input>`/`<select>` and renders a visible wrapper. If VUE puts `data-controlname` on the original element, the adapter resolves the visible wrapper from it (wrapper ancestor, or the element whose `aria-controls`/`aria-owns` links to the same widget). Which of these applies is **unverified until Q8**. The stored locator is always the test ID as written in the DOM; the mapping lives in the adapter, not in the test.
 - **Adapters in MVP:** DropDownList, ComboBox, MultiSelect, DatePicker (type the date in the input in the configured format; calendar popup only as fallback), Window/Dialog (scope steps inside `role="dialog"` by title; close via its button name), Grid.
+- **Stage 1 corrections (verified on Kendo 2026.4):** the Grid is located by label or test ID, not `role="grid"`. Kendo can leave `aria-hidden="true"` on a visible option list, so options are matched with `includeHidden` plus a real visibility check. Opening is retried until `aria-expanded="true"`.
 - **Grid intent:** steps address cells by **column header text and a row key**, never by index: `click "Edit" in Policies grid row where "Policy No" = "{{policyNo}}"`. At run time the adapter finds the column index from `role="columnheader"` text, then the row with that cell value. Paging/virtual scroll: MVP supports paged grids by searching visible page only and failing with a clear message; scrolling search is Stage 5.
 - **Dynamic content:** wait with `expect(...).toBeVisible()` / `toBeHidden()` on the loading indicator and on the target; no sleeps.
 

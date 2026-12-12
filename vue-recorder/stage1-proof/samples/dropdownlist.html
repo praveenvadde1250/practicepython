@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Sample: Kendo DropDownList</title>
+  <link rel="stylesheet" href="/vendor/kendo-theme/default-main.css">
+  <script src="/vendor/jquery/jquery.min.js"></script>
+  <script src="/vendor/kendo-core/kendo.ui.core.min.js"></script>
+  <style>body { font-family: sans-serif; margin: 2rem; } .row { margin: 1rem 0; } label { display: inline-block; width: 8rem; }</style>
+</head>
+<body>
+  <h1>Applicant address (sample)</h1>
+  <!-- Synthetic sample page. Not a VUE screen. -->
+  <form id="addressForm" onsubmit="return false;">
+    <div class="row">
+      <label for="City">City</label>
+      <input id="City" data-controlname="City" class="k-input" placeholder="City">
+    </div>
+    <div class="row">
+      <label for="State">State</label>
+      <input id="State" data-controlname="State" style="width: 16rem">
+    </div>
+    <div class="row">
+      <button type="button" id="save" data-controlname="SaveAddress" class="k-button k-button-solid-primary">Save address</button>
+    </div>
+    <p id="result" role="status" data-controlname="Result"></p>
+  </form>
+  <script>
+    // Data arrives after a delay, like a remote call, to prove there are no fixed sleeps.
+    var states = ['Alabama', 'Alaska', 'Arizona', 'California', 'Florida', 'Georgia', 'New York', 'Ohio', 'Texas', 'Utah', 'Washington'];
+    $('#State').kendoDropDownList({
+      optionLabel: 'Select state...',
+      dataSource: {
+        transport: { read: function (o) { setTimeout(function () { o.success(states); }, 700); } }
+      }
+    });
+    $('#save').on('click', function () {
+      var dd = $('#State').data('kendoDropDownList');
+      setTimeout(function () {
+        $('#result').text('Saved: ' + ($('#City').val() || '(no city)') + ', ' + (dd.value() || '(no state)'));
+      }, 300);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "1.0",
+  "page": "AddressPage",
+  "elements": {
+    "city": {
+      "kind": "element",
+      "description": "City",
+      "locators": [
+        {
+          "strategy": "role",
+          "role": "textbox",
+          "name": "City",
+          "exact": true
+        },
+        {
+          "strategy": "label",
+          "text": "City",
+          "exact": true
+        },
+        {
+          "strategy": "testId",
+          "value": "City"
+        },
+        {
+          "strategy": "placeholder",
+          "text": "City",
+          "exact": true
+        },
+        {
+          "strategy": "css",
+          "css": "#City"
+        }
+      ],
+      "strength": "strong",
+      "warnings": []
+    },
+    "state": {
+      "kind": "kendo.dropdownlist",
+      "description": "State",
+      "locators": [
+        {
+          "strategy": "role",
+          "role": "combobox",
+          "name": "State",
+          "exact": true
+        },
+        {
+          "strategy": "testId",
+          "value": "State",
+          "kendoWrapper": "k-dropdownlist"
+        }
+      ],
+      "strength": "strong",
+      "warnings": []
+    },
+    "saveAddress": {
+      "kind": "element",
+      "description": "Save address",
+      "locators": [
+        {
+          "strategy": "role",
+          "role": "button",
+          "name": "Save address",
+          "exact": true
+        },
+        {
+          "strategy": "testId",
+          "value": "SaveAddress"
+        },
+        {
+          "strategy": "text",
+          "text": "Save address",
+          "exact": true
+        },
+        {
+          "strategy": "css",
+          "css": "#save"
+        }
+      ],
+      "strength": "strong",
+      "warnings": []
+    },
+    "result": {
+      "kind": "element",
+      "description": "Save result",
+      "strength": "strong",
+      "warnings": [],
+      "locators": [
+        {
+          "strategy": "testId",
+          "value": "Result"
+        }
+      ]
+    }
+  }
+}

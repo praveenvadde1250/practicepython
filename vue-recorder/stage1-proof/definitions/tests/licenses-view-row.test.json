@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "id": "licenses-view-row",
+  "name": "Licenses: view license L-1002",
+  "steps": [
+    {
+      "id": "s1",
+      "action": "goto",
+      "url": "/samples/grid.html",
+      "recorded": {
+        "at": "2026-12-12T17:37:41.214Z",
+        "url": "http://127.0.0.1:4510/samples/grid.html"
+      }
+    },
+    {
+      "id": "s2",
+      "action": "kendo.gridAction",
+      "element": "LicensesPage.licenses",
+      "row": {
+        "column": "License No",
+        "equals": "L-1002"
+      },
+      "column": "Actions",
+      "cellAction": "clickButton",
+      "button": "View",
+      "recorded": {
+        "at": "2026-12-12T17:37:42.649Z",
+        "url": "http://127.0.0.1:4510/samples/grid.html"
+      }
+    },
+    {
+      "id": "s3",
+      "action": "assert",
+      "element": "LicensesPage.licenseDetail",
+      "assert": {
+        "kind": "text",
+        "expected": "Viewing L-1002 (Pending)"
+      }
+    },
+    {
+      "id": "s4",
+      "action": "assert",
+      "element": "LicensesPage.licenses",
+      "row": {
+        "column": "Status",
+        "equals": "Expired"
+      },
+      "assert": {
+        "kind": "gridRowExists"
+      }
+    }
+  ]
+}

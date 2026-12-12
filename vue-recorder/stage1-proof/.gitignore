@@ -1,0 +1,8 @@
+node_modules/
+vendor/kendo-eval/
+generated/
+test-results/
+playwright-report/
+results/
+.auth/
+.env.local
