@@ -1,33 +1,42 @@
 # VUE Test Studio: Stage 0 design
 
-Status: **Draft for approval.** Design only, no code.
+Status: **Draft v2 for approval** (updated with praveen's answers, 12 Dec 2026). Design only, no code.
 Date: 12 Dec 2026. Playwright at time of writing: 1.66.0 (npm, 10 Dec 2026).
 
 Working name for the tool: **VUE Test Studio** (rename freely). "VUE" is the product under test, not Vue.js.
 
 ---
 
-## 1. Open questions (these change the design)
+## 1. Answers received and remaining questions
 
-The inputs were blank. I proceeded on the assumptions in section 2. Each question below says what changes if my assumption is wrong.
+Answers from praveen (12 Dec 2026) and how they change the design:
 
-| # | Question | Why it matters | If my assumption is wrong |
-|---|----------|----------------|---------------------------|
-| Q1 | Kendo variant and exact version (e.g. "Kendo UI for jQuery 2024.3.1015", or Telerik UI for ASP.NET MVC/Core, which renders jQuery widgets). Please also send the `outerHTML` of one DropDownList (closed and open) and one Grid from a VUE QA page, with data scrubbed. | Adapter detection and driving. Kendo changed its DOM and ARIA rendering in 2022–2023 releases, so the version decides which selectors are right. | Angular/React/Vue variants: drop the read-only widget-API path (section 5.3), keep the ARIA path. Older than ~2022: adapters need a legacy rendering branch. |
-| Q2 | Login method: plain form, SSO (which IdP), or MFA? | Decides whether login can be automated or must be captured once by hand. | SSO with MFA: switch default to "manual login capture" (section 5.4, option C), and sessions must be re-captured when they expire. |
-| Q3 | Stable test IDs: present, can be added, or cannot be added? If present, what attribute name (`data-testid`, `data-qa`, ...)? | Locator ranking and how many locators get flagged as weak. | "Cannot be added": more tests rely on role/label/text; flag rate rises; Grid row targeting must use cell text. |
-| Q4 | Tester machines: OS, admin rights, corporate proxy, can they install Node.js, can they download Playwright's Chromium, is Google Chrome or Edge installed? | Install script design. | No admin + no browser download: ship a portable Node.js zip and use the installed Chrome/Edge channel instead of bundled Chromium. |
-| Q5 | Target environment URLs (QA, staging), and are they reachable only over VPN? | Environment config and login setup. | None. Stored per environment in config. |
-| Q6 | Build capacity (people, hours/week) and target date. | Stage plan sizing. | Stages are re-scoped, not the design. |
-| Q7 | Does the team hold a Kendo UI commercial licence we can use for the Grid sample page? | Kendo Grid is **not** in the Apache-2.0 Kendo UI Core; it is commercial-only. Adapter tests need a Grid sample page. | Without it, Grid adapter tests run only against a saved, scrubbed VUE Grid HTML snapshot (weaker), and we cannot redistribute a Grid sample page. |
+| # | Topic | Answer | Design effect |
+|---|-------|--------|---------------|
+| Q1 | Kendo variant/version | Kendo UI for jQuery, 2023 or later | Confirms A1. Hybrid adapter (section 3.3) stands. No legacy rendering branch. |
+| Q2 | Login | Testers configure the base URL and credentials themselves; a login test must run before any test | Login is a recorded **login test** run as a Playwright setup project before every run (section 3.4). Studio gets a Settings screen for base URL and credentials per environment. |
+| Q3 | Stable test IDs | Mostly present as `data-controlname` attributes | Playwright `testIdAttribute` set to `data-controlname`. Most controls become **strong** locators. Kendo hides the original input, so adapters must map a `data-controlname` on a hidden input to its visible wrapper (section 3.3). |
+| Q4 | Tester machines | No proxy | Proxy handling removed from install. Playwright's Chromium downloads normally. |
+| Q7 | Kendo commercial licence | Not sure | Grid sample page cannot be built from free sources. Plan in section 3.5. |
 
-## 2. Assumptions (used until answered)
+Still open (do not block Stage 1):
 
-- A1. Kendo UI for **jQuery**, 2023 or later rendering (ARIA `role="combobox"` on DropDownList/ComboBox wrappers, `role="grid"` on Grid). **Unverified until Q1.**
-- A2. Login is a username/password form. Credentials come from environment variables. No MFA in QA.
-- A3. Test IDs are not present today but may be added later; attribute name configurable, default `data-testid`.
-- A4. Windows 10/11 laptops, no admin rights, corporate proxy, Chrome or Edge installed, outbound npm allowed (or an internal npm mirror).
-- A5. Two environments, QA and staging, configured by URL in a local file.
+| # | Question | If unanswered |
+|---|----------|---------------|
+| Q3a | Exact attribute spelling: `data-controlname` or `data-controlnames`? | Assume `data-controlname`; it is one setting in `vue.project.json`. |
+| Q4a | OS and admin rights on tester machines | Assume Windows 10/11 without admin; install uses a per-user Node.js. |
+| Q5 | QA and staging URLs | Testers enter them in Settings; nothing hard-coded. |
+| Q6 | Build capacity and target date | Stages are sized, not dated. |
+| Q7a | Can the VUE development team share their licensed Kendo files and licence key for internal test use? | Grid uses plan B in section 3.5. |
+| Q8 | DOM samples: `outerHTML` of one DropDownList (closed and open) and one Grid from VUE QA, data scrubbed | Stage 1 must capture these itself from VUE QA, which needs a QA URL and a test account. All Kendo selectors stay **unverified** until then. |
+
+## 2. Assumptions (current)
+
+- A1. Kendo UI for **jQuery**, 2023 or later (confirmed). Expected rendering: ARIA `role="combobox"` on DropDownList/ComboBox wrappers, `role="grid"` on Grid. **Selectors unverified until a VUE DOM sample (Q8).**
+- A2. Login is a username/password form that a recorded login test can complete. No MFA in QA. Credentials are entered by the tester in Settings and stored only in the git-ignored `.env.local`.
+- A3. Test ID attribute `data-controlname`, present on most controls.
+- A4. Windows 10/11, no admin rights assumed, **no proxy**, outbound npm and Playwright browser downloads allowed.
+- A5. Environments (QA, staging, ...) are configured by testers in Settings, each with its own base URL and credentials.
 - A6. One developer, part-time. No date assumed.
 - A7. Testers keep their work in a Git repo or a shared drive; the tool itself does not need Git.
 - A8. VUE content is in the main frame. iFrames are designed for but not in MVP.
@@ -47,6 +56,8 @@ Verified against current sources:
 | C. Build on playwright-crx | Records in the tester's own Chrome; recorder UI exists. | Stale vs current Playwright; same Kendo/intent problem as A; extending needs a fork; extensions are often blocked by enterprise Chrome policy; `chrome.debugger` shows a warning bar. |
 
 **Recommendation: B.** Trade-off: more code in Stages 1 and 3, in exchange for full control over intent recording and no dependence on private APIs.
+
+With `data-controlname` present, most VUE controls will have a unique test-ID candidate. Rule 4's order is kept (role, label, test ID, ...), but a role or label candidate that is not unique falls through to the test ID, so in practice many VUE elements will store the test ID as primary and role/label as fallbacks.
 
 How B builds locators without inventing anything: the injected script proposes candidates in priority order (role+name, label, test ID, placeholder, text, scoped CSS). The Node side then **validates every candidate with real Playwright locators** (`getByRole`, `getByLabel`, ...) on the live page: it must resolve to exactly one element, and to the same element the tester touched. Only validated candidates are stored, ranked. The accessible name is computed with `dom-accessibility-api` (MIT), the same algorithm family Playwright uses.
 
@@ -75,6 +86,7 @@ Stack (all permissive licences): TypeScript, Node.js LTS, `@playwright/test` (Ap
 How it works (all selectors below are **unverified until Q1's DOM sample**):
 - **Detection at record time:** walk up from the event target to the nearest element that matches an adapter's `detect()` (e.g. wrapper with `role="combobox"` and class `k-dropdownlist`; for jQuery also `data-role="dropdownlist"` on the original input). Clicks inside Kendo popups (`.k-animation-container`, `.k-popup`) are **not** recorded as clicks; the adapter turns "open + click option" into one intent step: `select "Texas" in "State"`.
 - **Driving at playback:** locate the widget by its label/role (`getByRole('combobox', { name: 'State' })`), open it, find the popup **through `aria-controls`/`aria-owns`** (never by position), pick `getByRole('option', { name: 'Texas', exact: true })`, then assert the widget shows "Texas". Virtualised or filtered lists: type the text into the filter first.
+- **Test IDs on Kendo controls:** Kendo for jQuery hides the original `<input>`/`<select>` and renders a visible wrapper. If VUE puts `data-controlname` on the original element, the adapter resolves the visible wrapper from it (wrapper ancestor, or the element whose `aria-controls`/`aria-owns` links to the same widget). Which of these applies is **unverified until Q8**. The stored locator is always the test ID as written in the DOM; the mapping lives in the adapter, not in the test.
 - **Adapters in MVP:** DropDownList, ComboBox, MultiSelect, DatePicker (type the date in the input in the configured format; calendar popup only as fallback), Window/Dialog (scope steps inside `role="dialog"` by title; close via its button name), Grid.
 - **Grid intent:** steps address cells by **column header text and a row key**, never by index: `click "Edit" in Policies grid row where "Policy No" = "{{policyNo}}"`. At run time the adapter finds the column index from `role="columnheader"` text, then the row with that cell value. Paging/virtual scroll: MVP supports paged grids by searching visible page only and failing with a clear message; scrolling search is Stage 5.
 - **Dynamic content:** wait with `expect(...).toBeVisible()` / `toBeHidden()` on the loading indicator and on the target; no sleeps.
@@ -89,7 +101,28 @@ Verified against [playwright.dev/docs/auth](https://playwright.dev/docs/auth): t
 | **B. Setup project, saved `storageState` per environment and role** | Official pattern; fast; login code in one place; tracing turned off for the setup project so credentials never reach traces. | Stale state must be detected and refreshed; sessionStorage-based auth needs the extra snippet. |
 | C. Manual login capture (tester logs in by hand once in a headed browser; tool saves state) | Works with SSO/MFA. | Manual step when the session expires; cannot run unattended. |
 
-**Recommendation: B, with C as the fallback when Q2 says SSO/MFA.** Trade-off: a small "is the session still valid?" check before each run, in exchange for fast runs and credentials in one place. State goes to `.auth/<env>-<role>.json` (git-ignored). The tool checks validity by opening a configured "home" URL and checking it is not the login URL; if expired it re-runs setup (B) or prompts the tester (C).
+**Recommendation: B, shaped to your answer.** Trade-off: one login per run (not per test), in exchange for fast runs, credentials in one place, and no credentials in traces.
+
+How it works:
+1. **Settings screen** in Studio: per environment, the tester enters base URL, username and password, and picks which test is the login test. Base URL and username go to `vue.project.json`; the password goes only to `.env.local` (git-ignored) as `VUE_<ENV>_PASSWORD`. The password field is write-only in the UI.
+2. **Login test**: a normal recorded test (`tests/login.test.json`, marked `"role": "login"`) whose username and password steps use `{{username}}` and the secret `{{password}}`. Testers record and edit it like any other test.
+3. **Every run** starts with the login test as a Playwright setup project (`dependencies: ['login']`). It saves `storageState` to `.auth/<env>.json`. All selected tests start already logged in. If the login test fails, no other test runs and the report says "Login failed" with the reason.
+4. The login project runs with `trace: 'off'` and secret fields masked in screenshots, so the password never lands in a trace or image.
+5. If VUE keeps the session in `sessionStorage`, the generated login project also saves and restores it using the snippet in the Playwright auth docs. **Unverified** until we see how VUE stores its session.
+
+Option C (manual capture) stays in the design for future apps with SSO/MFA, not built in MVP.
+
+### 3.5 Grid sample page without a confirmed Kendo licence
+
+Verified: the `kendo-ui-core` npm package (2026.4.1111, Apache-2.0) contains DropDownList, ComboBox, MultiSelect, DatePicker, Window and Dialog, but **no Grid**. Grid is commercial-only.
+
+| Option | Pros | Cons |
+|---|---|---|
+| A. Licensed Kendo files from the VUE dev team, loaded from a local, git-ignored folder | Real Grid behaviour on a controlled page | Needs Q7a; files and key must never be committed or shipped |
+| B. **Run Grid adapter tests against a real VUE QA Grid page**, plus offline tests against a scrubbed static DOM snapshot | No licence needed; tests the real thing | Depends on QA being up and on test data; snapshot tests cover detection and locating only, not behaviour |
+| C. Use a 30-day Telerik trial | Quick | Trial terms do not suit ongoing tests or distribution; expires |
+
+**Recommendation: B now, move to A if the licence is confirmed.** The five other adapters get sample pages built on Kendo UI Core, committed to the repo. The Grid adapter suite is tagged `@vue-qa` and runs when a QA URL and login are configured.
 
 ## 4. Architecture
 
@@ -163,6 +196,7 @@ Two kinds of source files, both versioned with `schemaVersion` and migrated forw
     "name": { "type": "string", "minLength": 1 },
     "description": { "type": "string" },
     "tags": { "type": "array", "items": { "type": "string" } },
+    "role": { "enum": ["test", "login"], "default": "test", "description": "'login' marks the test run as setup before every run" },
     "environment": { "type": "string", "description": "Default environment key from vue.project.json" },
     "login": { "type": "string", "description": "Auth role key, e.g. 'producerAdmin'; omit for no login" },
     "variables": {
@@ -306,7 +340,8 @@ Element repository entry (separate schema `pages-1.0.json`, same style):
   "urlPattern": "/onboarding/applicant",
   "elements": {
     "firstName": { "kind": "input", "description": "First name",
-      "locators": [ { "strategy": "label", "text": "First name" } ], "strength": "ok", "warnings": [] },
+      "locators": [ { "strategy": "testId", "value": "FirstName" },
+                    { "strategy": "label", "text": "First name" } ], "strength": "strong", "warnings": [] },
     "state": { "kind": "kendo.dropdownlist", "description": "State",
       "locators": [ { "strategy": "role", "role": "combobox", "name": "State", "exact": true },
                     { "strategy": "label", "text": "State" } ], "strength": "strong", "warnings": [] },
@@ -452,6 +487,18 @@ Regeneration rule: the generator **deletes and rewrites only `generated/`**, wri
 +--------------------------------------------------------------------------+
 ```
 
+**Settings / Environments**
+```
++------------------------------ Settings ----------------------------------+
+| Environment   [QA v]  [+ Add environment]                                |
+| Base URL      [https://__________________________]                       |
+| Username      [qa.tester01_______]                                       |
+| Password      [••••••••] [Change]   saved only on this PC (.env.local)   |
+| Login test    [Login to VUE      v]  [Record login test] [Test login ▶]  |
+| Test ID attr  [data-controlname___]                                      |
++--------------------------------------------------------------------------+
+```
+
 **Run / failure**
 ```
 +------------------------------ Run: 3 tests -------------------------------+
@@ -472,15 +519,16 @@ Regeneration rule: the generator **deletes and rewrites only `generated/`**, wri
 |---|------|--------|------------|-----------|
 | R1 | Kendo DOM/ARIA differs from assumption A1 | Adapters wrong | Get DOM sample (Q1); adapters keyed by version; Stage 1 proves DropDownList + Grid | Stage 1 |
 | R2 | Our locator generator picks poor locators | Flaky tests, fails 10-run criterion | Validate every candidate with real Playwright locators; uniqueness + same-element check; weak flags | Stage 1, 3 |
-| R3 | SSO/MFA login | Unattended runs impossible | Manual capture fallback; validity check before run | Q2, Stage 2 |
+| R3 | Login test is brittle, or VUE keeps its session in sessionStorage | Every run fails at login | Login test is a normal editable test; sessionStorage snippet; clear "Login failed" message | Stage 2 |
 | R4 | Secrets leak into traces/screenshots/logs | Compliance | Setup project with trace off; screenshot `mask`; log redactor; test that greps outputs for the secret value | Stage 2 |
-| R5 | Locked-down Windows: no admin, proxy blocks browser download | Install fails | Portable Node; use installed Chrome/Edge channel; documented proxy env vars | Q4, Stage 6 |
+| R5 | No admin rights on Windows | Install fails | Per-user Node.js; Playwright browsers in the user profile (no proxy, so download works) | Q4a, Stage 6 |
 | R6 | Dynamic loading and virtualised lists/grids | Flaky or "not found" | Adapter waits on loading state via auto-wait; filter-by-typing; clear message for off-page rows | Stage 1, 5 |
-| R7 | Grid sample page needs a Kendo commercial licence | Cannot meet "each adapter has tests against a sample page" for Grid | Q7; fallback to scrubbed snapshot | Stage 1 |
+| R7 | No Kendo commercial licence for a Grid sample page | Grid adapter tests depend on VUE QA availability | Section 3.5 plan B; switch to plan A if licence confirmed | Stage 1 |
+| R11 | `data-controlname` sits on Kendo's hidden input, not the visible control | Test-ID locators hit invisible elements | Adapter maps hidden input to visible wrapper; verified in Stage 1 on real VUE DOM | Stage 1 |
 | R8 | Recorder event coalescing (typing, blur, Enter, autocomplete) gets steps wrong | Tester confusion | Unit tests per event pattern; pause/resume boundaries flush pending input | Stage 3 |
 | R9 | Playwright upgrades change behaviour | Regressions | Pin exact Playwright version per tool release; adapter suite runs on upgrade | Ongoing |
 | R10 | 30-minute first-use target | Acceptance fails | Usability test with one real tester at end of Stage 4 | Stage 4 |
 
 ## 9. What happens next
 
-On approval (and ideally answers to Q1, Q2 and Q7), Stage 1 builds a throwaway proof: the injected recorder records one Kendo DropDownList selection and one Grid row action on sample pages, stores them as JSON, generates a spec, and replays it 10 times. If it fails, this design is revised before Stage 2.
+On approval, Stage 1 builds a throwaway proof: the injected recorder records one Kendo DropDownList selection (on a Kendo UI Core sample page) and one Grid row action (on a VUE QA Grid page, per section 3.5), stores them as JSON, generates a spec, and replays it 10 times. If it fails, this design is revised before Stage 2.
