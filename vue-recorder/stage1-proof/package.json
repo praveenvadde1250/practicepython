@@ -1,0 +1,20 @@
+{
+  "name": "vue-test-studio-stage1-proof",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Stage 1 throwaway proof: record and replay Kendo DropDownList and Grid intent steps",
+  "license": "UNLICENSED",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "fetch-kendo-eval": "node scripts/fetch-kendo-eval.mjs",
+    "test:adapters": "playwright test --project=adapters",
+    "proof": "node scripts/proof.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@progress/kendo-theme-default": "14.11.1",
+    "jquery": "3.7.1",
+    "kendo-ui-core": "2026.4.1111"
+  },
+  "type": "module"
+}

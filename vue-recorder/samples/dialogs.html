@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Sample: Kendo Window and Dialog</title>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/vendor/kendo-theme/default-main.css">
+  <script src="/vendor/jquery/jquery.min.js"></script>
+  <script src="/vendor/kendo-core.js"></script>
+  <style>body { font-family: sans-serif; margin: 2rem; } .row { margin: 1rem 0; } label { display: inline-block; width: 9rem; }</style>
+</head>
+<body>
+  <h1>Submission (sample)</h1>
+  <button type="button" id="help" class="k-button">Show help</button>
+  <button type="button" id="submit" class="k-button k-button-solid-primary">Submit application</button>
+  <p id="out" role="status" data-controlname="SubmitResult"></p>
+  <div id="helpWindow" data-controlname="HelpWindow"><p>Fill every required field before submitting.</p><button type="button" class="k-button" id="gotIt">Got it</button></div>
+  <div id="confirmDialog" data-controlname="ConfirmDialog"></div>
+  <script>
+    $('#helpWindow').kendoWindow({ title: 'Help', visible: false, width: 360 });
+    $('#help').on('click', function () { $('#helpWindow').data('kendoWindow').center().open(); });
+    $('#gotIt').on('click', function () { $('#helpWindow').data('kendoWindow').close(); $('#out').text('Help closed'); });
+    $('#confirmDialog').kendoDialog({
+      title: 'Confirm submission', content: 'Submit this application now?', visible: false,
+      actions: [ { text: 'Cancel', action: function () { $('#out').text('Cancelled'); } },
+                 { text: 'Submit', primary: true, action: function () { setTimeout(function () { $('#out').text('Application submitted'); }, 400); } } ]
+    });
+    $('#submit').on('click', function () { $('#confirmDialog').data('kendoDialog').open(); });
+  </script>
+</body>
+</html>

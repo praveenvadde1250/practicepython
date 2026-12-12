@@ -1,0 +1,6 @@
+node_modules/
+vendor/kendo-eval/
+test-results/
+playwright-report/
+tests/.tmp/
+workspace/

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "page": "LicensesPage",
+  "elements": {
+    "licenses": {
+      "kind": "kendo.grid",
+      "description": "Licenses",
+      "locators": [
+        {
+          "strategy": "label",
+          "text": "Licenses",
+          "exact": true
+        },
+        {
+          "strategy": "testId",
+          "value": "LicensesGrid"
+        },
+        {
+          "strategy": "css",
+          "css": "#licensesGrid"
+        }
+      ],
+      "strength": "ok",
+      "warnings": []
+    },
+    "licenseDetail": {
+      "kind": "element",
+      "description": "License detail",
+      "strength": "strong",
+      "warnings": [],
+      "locators": [
+        {
+          "strategy": "testId",
+          "value": "LicenseDetail"
+        }
+      ]
+    }
+  }
+}

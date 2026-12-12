@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "id": "address-select-state",
+  "name": "Address: select Texas in State",
+  "steps": [
+    {
+      "id": "s1",
+      "action": "goto",
+      "url": "/samples/dropdownlist.html",
+      "recorded": {
+        "at": "2026-12-12T17:37:38.378Z",
+        "url": "http://127.0.0.1:4510/samples/dropdownlist.html"
+      }
+    },
+    {
+      "id": "s2",
+      "action": "fill",
+      "element": "AddressPage.city",
+      "value": "Austin",
+      "recorded": {
+        "at": "2026-12-12T17:37:38.837Z",
+        "url": "http://127.0.0.1:4510/samples/dropdownlist.html"
+      }
+    },
+    {
+      "id": "s3",
+      "action": "kendo.select",
+      "element": "AddressPage.state",
+      "value": "Texas",
+      "recorded": {
+        "at": "2026-12-12T17:37:39.655Z",
+        "url": "http://127.0.0.1:4510/samples/dropdownlist.html"
+      }
+    },
+    {
+      "id": "s4",
+      "action": "click",
+      "element": "AddressPage.saveAddress",
+      "recorded": {
+        "at": "2026-12-12T17:37:40.938Z",
+        "url": "http://127.0.0.1:4510/samples/dropdownlist.html"
+      }
+    },
+    {
+      "id": "s5",
+      "action": "assert",
+      "element": "AddressPage.result",
+      "assert": {
+        "kind": "text",
+        "expected": "Saved: Austin, Texas"
+      }
+    }
+  ]
+}

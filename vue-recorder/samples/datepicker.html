@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Sample: Kendo DatePicker</title>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/vendor/kendo-theme/default-main.css">
+  <script src="/vendor/jquery/jquery.min.js"></script>
+  <script src="/vendor/kendo-core.js"></script>
+  <style>body { font-family: sans-serif; margin: 2rem; } .row { margin: 1rem 0; } label { display: inline-block; width: 9rem; }</style>
+</head>
+<body>
+  <h1>License dates (sample)</h1>
+  <div class="row"><label for="EffDate">Effective date</label><input id="EffDate" data-controlname="EffectiveDate"></div>
+  <div class="row"><button type="button" id="apply" class="k-button k-button-solid-primary">Apply date</button></div>
+  <p id="out" role="status" data-controlname="DateResult"></p>
+  <script>
+    $('#EffDate').kendoDatePicker({ format: 'MM/dd/yyyy' });
+    $('#apply').on('click', function () {
+      var d = $('#EffDate').data('kendoDatePicker').value();
+      $('#out').text('Effective: ' + (d ? kendo.toString(d, 'yyyy-MM-dd') : '(none)'));
+    });
+  </script>
+</body>
+</html>
